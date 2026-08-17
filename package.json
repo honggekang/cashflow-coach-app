@@ -1,0 +1,19 @@
+{
+  "name": "cashflow-coach-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CashFlow Coach — cash-flow planning prototype (static SPA served via Vite build).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "serve -s dist -l 8080"
+  },
+  "dependencies": {
+    "serve": "^14.2.4"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

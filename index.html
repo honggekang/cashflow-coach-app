@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CashFlow Coach</title>
+</head>
+<body>
+<style>
+  :root{
+    --ground:#EEF1EE; --surface:#FBFCFB; --surface-2:#E7ECE8;
+    --ink:#16241F; --ink-soft:#47574F; --ink-mute:#7A8981;
+    --line:#DBE2DC;
+    --brand:#0F6E5A; --brand-strong:#0B5445; --brand-soft:#DBEAE4;
+    --amber:#9C6612; --amber-soft:#F3E7CE;
+    --good:#2E7D5B; --warn:#9C6612; --crit:#B4442F;
+    --focus:#0F6E5A;
+    --shadow:0 1px 2px rgba(20,40,32,.05), 0 8px 24px -12px rgba(20,40,32,.18);
+    --font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --r:14px; --r-sm:10px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#0D1512; --surface:#15201C; --surface-2:#1E2B26;
+      --ink:#E8EEEA; --ink-soft:#AAB8B1; --ink-mute:#78877F;
+      --line:#26352F;
+      --brand:#43BC9F; --brand-strong:#5ACFB3; --brand-soft:#173028;
+      --amber:#D9A441; --amber-soft:#2A2416;
+      --good:#4FBC8E; --warn:#D9A441; --crit:#E0715A;
+      --focus:#43BC9F;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#EEF1EE; --surface:#FBFCFB; --surface-2:#E7ECE8;
+    --ink:#16241F; --ink-soft:#47574F; --ink-mute:#7A8981; --line:#DBE2DC;
+    --brand:#0F6E5A; --brand-strong:#0B5445; --brand-soft:#DBEAE4;
+    --amber:#9C6612; --amber-soft:#F3E7CE;
+    --good:#2E7D5B; --warn:#9C6612; --crit:#B4442F; --focus:#0F6E5A;
+    --shadow:0 1px 2px rgba(20,40,32,.05), 0 8px 24px -12px rgba(20,40,32,.18);
+  }
+  :root[data-theme="dark"]{
+    --ground:#0D1512; --surface:#15201C; --surface-2:#1E2B26;
+    --ink:#E8EEEA; --ink-soft:#AAB8B1; --ink-mute:#78877F; --line:#26352F;
+    --brand:#43BC9F; --brand-strong:#5ACFB3; --brand-soft:#173028;
+    --amber:#D9A441; --amber-soft:#2A2416;
+    --good:#4FBC8E; --warn:#D9A441; --crit:#E0715A; --focus:#43BC9F;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-ui);
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{background:var(--surface);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;gap:6px;padding:22px 16px;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;}
+  .mark{width:34px;height:34px;border-radius:9px;flex:none;
+    background:linear-gradient(150deg,var(--brand),var(--brand-strong));
+    display:grid;place-items:center;color:#fff;position:relative;}
+  .mark svg{width:19px;height:19px}
+  .brand b{font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:.1px;}
+  .brand span{display:block;font-size:11px;color:var(--ink-mute);letter-spacing:.3px;margin-top:1px;}
+  .navlabel{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-mute);
+    padding:10px 10px 4px;}
+  .nav{display:flex;flex-direction:column;gap:2px;}
+  .nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:var(--r-sm);
+    color:var(--ink-soft);text-decoration:none;font-size:14px;font-weight:500;
+    transition:background .15s,color .15s;}
+  .nav a svg{width:17px;height:17px;flex:none;opacity:.85}
+  .nav a:hover{background:var(--surface-2);color:var(--ink);}
+  .nav a.active{background:var(--brand-soft);color:var(--brand-strong);}
+  .nav a.active svg{opacity:1}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;}
+  .user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r-sm);}
+  .avatar{width:32px;height:32px;border-radius:50%;flex:none;background:var(--surface-2);
+    display:grid;place-items:center;font-weight:600;font-size:13px;color:var(--brand-strong);
+    border:1px solid var(--line);}
+  .user small{display:block;color:var(--ink-mute);font-size:12px}
+  .user b{font-size:13.5px;font-weight:600}
+  .themebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    padding:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-soft);
+    border-radius:var(--r-sm);font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .themebtn:hover{color:var(--ink);border-color:var(--ink-mute)}
+  .themebtn svg{width:15px;height:15px}
+
+  /* ---------- Main ---------- */
+  main{padding:26px clamp(18px,3.2vw,40px) 40px;max-width:1180px;width:100%;}
+  .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;margin-bottom:22px;}
+  .topbar h1{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,3vw,28px);
+    margin:0 0 3px;letter-spacing:.1px;text-wrap:balance;}
+  .topbar p{margin:0;color:var(--ink-soft);font-size:14px}
+  .weekpill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;
+    color:var(--ink-soft);box-shadow:var(--shadow);}
+  .weekpill b{color:var(--ink);font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
+
+  section{margin-bottom:18px}
+  .grid{display:grid;gap:18px}
+  .cards4{grid-template-columns:repeat(4,1fr)}
+  .split-2-1{grid-template-columns:1.7fr 1fr}
+  .split-1-1{grid-template-columns:1fr 1fr}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:18px 20px;box-shadow:var(--shadow);}
+  .card h2{font-family:var(--font-display);font-weight:600;font-size:17px;margin:0;letter-spacing:.1px}
+  .card .sub{color:var(--ink-mute);font-size:12.5px;margin-top:2px}
+  .cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+
+  /* stat */
+  .stat .label{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-mute)}
+  .stat .value{font-family:var(--font-ui);font-weight:650;font-size:29px;letter-spacing:-.5px;margin:8px 0 6px}
+  .stat .value.tax{color:var(--amber)}
+  .trend{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+  .trend.up{color:var(--good)} .trend.flat{color:var(--ink-mute)} .trend.warn{color:var(--warn)}
+  .trend svg{width:13px;height:13px}
+  .stat .foot{font-size:12.5px;color:var(--ink-soft);font-weight:500}
+  .mini{height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:11px}
+  .mini i{display:block;height:100%;background:var(--brand);border-radius:4px}
+
+  /* chart */
+  .chart{display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,16px);height:200px;position:relative;
+    padding-top:8px;border-bottom:1px solid var(--line);}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;
+    height:100%;position:relative;cursor:default}
+  .bar .fill{width:100%;max-width:34px;border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg,var(--brand),var(--brand-strong));
+    transition:height .6s cubic-bezier(.2,.7,.2,1),filter .15s;align-self:center;}
+  .bar.now .fill{background:linear-gradient(180deg,var(--amber),#7c500d)}
+  :root[data-theme="dark"] .bar.now .fill,@media (prefers-color-scheme:dark){}
+  .bar:hover .fill{filter:brightness(1.08)}
+  .bar .tip{position:absolute;top:-2px;left:50%;transform:translate(-50%,-100%);
+    background:var(--ink);color:var(--ground);font-size:11.5px;font-weight:600;padding:4px 8px;
+    border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
+  .bar:hover .tip{opacity:1}
+  .avgline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink-mute);z-index:2}
+  .avgtag{position:absolute;right:0;transform:translateY(-50%);background:var(--ground);
+    color:var(--ink-soft);font-size:11px;font-weight:600;padding:1px 6px;z-index:2}
+  .xaxis{display:flex;gap:clamp(6px,1.4vw,16px);margin-top:8px}
+  .xaxis span{flex:1;text-align:center;font-size:11px;color:var(--ink-mute)}
+
+  .insight p{margin:0 0 12px;color:var(--ink-soft);font-size:13.5px;line-height:1.55}
+  .insight p strong{color:var(--ink);font-weight:600}
+  .lohi{display:flex;gap:10px}
+  .lohi div{flex:1;background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px}
+  .lohi .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-mute)}
+  .lohi .v{font-weight:650;font-size:17px;margin-top:3px}
+
+  /* calculator */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;
+    color:var(--ink-mute);margin-bottom:7px;font-weight:600}
+  .inputrow{display:flex;align-items:center;gap:10px}
+  .money{flex:1;display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:var(--r-sm);padding:0 12px;transition:border-color .15s,box-shadow .15s}
+  .money:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .money span{color:var(--ink-mute);font-weight:600}
+  .money input{border:0;background:none;color:var(--ink);font:inherit;font-size:19px;font-weight:650;
+    padding:11px 6px;width:100%;outline:none}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px}
+  .seg button{border:0;background:none;color:var(--ink-soft);font:inherit;font-size:13px;font-weight:600;
+    padding:8px 13px;border-radius:7px;cursor:pointer;transition:.15s}
+  .seg button.on{background:var(--surface);color:var(--brand-strong);box-shadow:var(--shadow)}
+  .result{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+  .resrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .resrow .rk{font-size:13.5px;color:var(--ink-soft)}
+  .resrow .rk b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+  .resrow .rv{font-weight:650;font-size:20px}
+  .resrow .rv.tax{color:var(--amber)}
+  .resrow .rv.safe{color:var(--brand-strong)}
+  .ratechip{display:inline-block;background:var(--amber-soft);color:var(--amber);font-weight:700;
+    font-size:12px;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .calcnote{font-size:12px;color:var(--ink-mute);line-height:1.5;margin:2px 0 0}
+
+  /* buffer */
+  .bufwrap{display:flex;flex-direction:column;gap:16px;height:100%}
+  .ring{display:flex;align-items:center;gap:18px}
+  .ringsvg{width:96px;height:96px;flex:none}
+  .ring .bignum{font-weight:650;font-size:22px}
+  .ring .bignum small{display:block;color:var(--ink-mute);font-size:12px;font-weight:500;margin-top:2px}
+  .goalnote{background:var(--brand-soft);color:var(--brand-strong);border-radius:var(--r-sm);
+    padding:12px 14px;font-size:13px;line-height:1.5;font-weight:500}
+  .goalnote b{font-weight:700}
+
+  /* assistant */
+  .assistant .cardhead{margin-bottom:12px}
+  .chatbadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-mute);
+    background:var(--surface-2);border-radius:999px;padding:5px 11px;font-weight:600}
+  .chatbadge i{width:6px;height:6px;border-radius:50%;background:var(--good);display:block}
+  .chatlog{display:flex;flex-direction:column;gap:14px;max-height:360px;overflow-y:auto;padding:6px 4px 4px}
+  .msg{max-width:82%;animation:rise .35s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.me{align-self:flex-end}
+  .bubble{padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.55}
+  .msg.me .bubble{background:var(--brand);color:#fff;border-bottom-right-radius:5px}
+  :root[data-theme="dark"] .msg.me .bubble{color:#08130F}
+  .msg.ai .bubble{background:var(--surface-2);color:var(--ink);border-bottom-left-radius:5px}
+  .msg.ai .who{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-mute);
+    font-weight:700;margin:0 0 5px 2px;display:flex;align-items:center;gap:6px}
+  .cite{margin-top:8px;font-size:12px;color:var(--ink-soft);border-left:2px solid var(--brand);
+    padding:2px 0 2px 9px;background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .escalate{margin-top:10px;background:var(--amber-soft);border-radius:var(--r-sm);padding:11px 13px}
+  .escalate p{margin:0 0 9px;font-size:13px;color:var(--ink);line-height:1.5}
+  .escalate p b{color:var(--amber)}
+  .escalate button{border:0;background:var(--amber);color:#fff;font:inherit;font-weight:600;font-size:13px;
+    padding:8px 14px;border-radius:8px;cursor:pointer}
+  :root[data-theme="dark"] .escalate button{color:#1a1405}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+  .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+    font:inherit;font-size:13px;padding:8px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--brand);color:var(--brand-strong);background:var(--brand-soft)}
+  .composer{display:flex;gap:10px;margin-top:6px}
+  .composer input{flex:1;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-sm);
+    padding:12px 14px;font:inherit;font-size:14px;color:var(--ink);outline:none;transition:.15s}
+  .composer input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .composer button{border:0;background:var(--brand);color:#fff;border-radius:var(--r-sm);
+    padding:0 18px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+  :root[data-theme="dark"] .composer button{color:#08130F}
+  .composer button:hover{background:var(--brand-strong)}
+  .composer button svg{width:16px;height:16px}
+
+  .disclaimer{color:var(--ink-mute);font-size:12px;line-height:1.6;text-align:center;
+    max-width:640px;margin:26px auto 0;border-top:1px solid var(--line);padding-top:18px}
+
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+  @media (max-width:1000px){
+    .cards4{grid-template-columns:repeat(2,1fr)}
+    .split-2-1,.split-1-1{grid-template-columns:1fr}
+  }
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;
+      gap:10px;padding:14px 16px}
+    .brand{padding:0;flex:1}
+    .navlabel{display:none}
+    .nav{flex-direction:row;order:3;flex-basis:100%;overflow-x:auto;gap:4px}
+    .nav a{white-space:nowrap}
+    .side-foot{margin:0;flex-direction:row;align-items:center;gap:10px}
+    .user{display:none}
+    .themebtn{width:auto}
+  }
+  @media (max-width:520px){ .cards4{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  }
+</style>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 6-7"/><path d="M15 5h4v4"/></svg>
+      </span>
+      <div><b>CashFlow&nbsp;Coach</b><span>Steady money, uneven weeks</span></div>
+    </div>
+    <div class="navlabel">Menu</div>
+    <nav class="nav" id="nav">
+      <a href="#overview" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="#taxes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-6M20 20H2"/></svg>Tax set-aside</a>
+      <a href="#buffer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/></svg>Emergency buffer</a>
+      <a href="#assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>Ask the coach</a>
+    </nav>
+    <div class="side-foot">
+      <button class="themebtn" id="themebtn" type="button" aria-label="Toggle color theme">
+        <svg id="themeicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span id="themetxt">Dark</span>
+      </button>
+      <div class="user">
+        <span class="avatar">MR</span>
+        <div><b>Marisol R.</b><small>Rideshare · freelance</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar" id="overview">
+      <div>
+        <h1>Good afternoon, Marisol</h1>
+        <p>Here's where your money stands for the week of July&nbsp;13.</p>
+      </div>
+      <div class="weekpill"><span class="dot"></span>Safe to spend now:&nbsp;<b class="num">$868</b></div>
+    </header>
+
+    <!-- Stat row -->
+    <section>
+      <div class="grid cards4">
+        <div class="card stat">
+          <div class="label">This week's income</div>
+          <div class="value num">$1,240</div>
+          <div class="trend up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l6-6 4 4 6-7"/></svg>9% above your average</div>
+        </div>
+        <div class="card stat">
+          <div class="label">Set aside for taxes</div>
+          <div class="value tax num">$310</div>
+          <div class="foot">25% held back automatically</div>
+        </div>
+        <div class="card stat">
+          <div class="label">Safe to spend</div>
+          <div class="value num">$868</div>
+          <div class="foot">After taxes &amp; buffer</div>
+        </div>
+        <div class="card stat">
+          <div class="label">Emergency buffer</div>
+          <div class="value num">$1,540</div>
+          <div class="foot">51% of $3,000 goal</div>
+          <div class="mini"><i style="width:51%"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart + insight -->
+    <section>
+      <div class="grid split-2-1">
+        <div class="card">
+          <div class="cardhead">
+            <div><h2>Your income, week by week</h2><div class="sub">Last 10 weeks · AI-resolved from your linked accounts</div></div>
+          </div>
+          <div class="chart" id="chart" role="img" aria-label="Bar chart of weekly income over the last 10 weeks, averaging about 1,139 dollars."></div>
+          <div class="xaxis" id="xaxis"></div>
+        </div>
+        <div class="card insight">
+          <div class="cardhead"><div><h2>What we're seeing</h2><div class="sub">Plain-language read</div></div></div>
+          <p>Your income swings by nearly <strong>4×</strong> between your quietest and busiest weeks. The lean weeks tend to land <strong>right after a big one</strong>.</p>
+          <p>So a strong week isn't a signal to spend more — it's your best chance to pad the buffer before the next dip.</p>
+          <div class="lohi">
+            <div><div class="k">Typical low</div><div class="v num">$560</div></div>
+            <div><div class="k">Typical high</div><div class="v num">$2,040</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator + buffer -->
+    <section>
+      <div class="grid split-1-1">
+        <div class="card" id="taxes">
+          <div class="cardhead"><div><h2>Tax set-aside calculator</h2><div class="sub">Hold back the right amount before you spend</div></div></div>
+          <div class="field">
+            <label for="income">Money you expect to bring in</label>
+            <div class="inputrow">
+              <div class="money"><span>$</span><input id="income" class="num" type="text" inputmode="numeric" value="1,240" aria-label="Expected income amount"></div>
+              <div class="seg" role="group" aria-label="Pay period">
+                <button type="button" data-per="week" class="on">per week</button>
+                <button type="button" data-per="month">per month</button>
+              </div>
+            </div>
+          </div>
+          <div class="result">
+            <div class="resrow">
+              <div class="rk">Recommended set-aside<b>Based on ~$<span id="annual" class="num">62,000</span>/yr projected<span class="ratechip"><span id="rate">25</span>%</span></b></div>
+              <div class="rv tax num" id="setaside">$310</div>
+            </div>
+            <div class="resrow">
+              <div class="rk">Safe to spend<b>After taxes &amp; a 5% buffer top-up</b></div>
+              <div class="rv safe num" id="safespend">$868</div>
+            </div>
+            <p class="calcnote">Gig income has no tax withheld, so we set some aside for you. The rate steps up with your projected yearly earnings — a rough guide, not a filed return.</p>
+          </div>
+        </div>
+
+        <div class="card" id="buffer">
+          <div class="cardhead"><div><h2>Emergency buffer</h2><div class="sub">Your cushion for the lean weeks</div></div></div>
+          <div class="bufwrap">
+            <div class="ring">
+              <svg class="ringsvg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-2)" stroke-width="12"/>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--brand)" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="153.9"
+                  transform="rotate(-90 60 60)"/>
+              </svg>
+              <div><div class="bignum num">$1,540<small>of $3,000 goal · 51%</small></div></div>
+            </div>
+            <div class="goalnote">You're carrying about <b>1.4 weeks</b> of average income. Adding <b>$120</b> from this strong week would push you past the halfway mark and cover a typical low week on its own.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assistant -->
+    <section>
+      <div class="card assistant" id="assistant">
+        <div class="cardhead">
+          <div><h2>Ask the coach</h2><div class="sub">Answers grounded in your numbers &amp; vetted money basics</div></div>
+          <span class="chatbadge"><i></i>Coach online</span>
+        </div>
+        <div class="chatlog" id="chatlog" aria-live="polite"></div>
+        <div class="chips" id="chips"></div>
+        <form class="composer" id="composer">
+          <input id="q" type="text" autocomplete="off" placeholder="Ask about spending, taxes, or your buffer…" aria-label="Ask the coach a question">
+          <button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="disclaimer">Prototype built for Workshop 2 · figures shown are sample data for one fictional user. CashFlow Coach offers general educational guidance, not tax or financial advice — for anything binding, talk to a licensed professional.</p>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var fmt=function(n){return "$"+Math.round(n).toLocaleString("en-US");};
+
+  /* ---- Theme toggle ---- */
+  var root=document.documentElement, tbtn=document.getElementById("themebtn"),
+      ttxt=document.getElementById("themetxt");
+  function currentDark(){
+    var t=root.getAttribute("data-theme");
+    if(t) return t==="dark";
+    return window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
+  }
+  function syncLabel(){ ttxt.textContent=currentDark()?"Light":"Dark"; }
+  tbtn.addEventListener("click",function(){
+    root.setAttribute("data-theme",currentDark()?"light":"dark"); syncLabel(); drawAvg();
+  });
+  syncLabel();
+
+  /* ---- Income chart ---- */
+  var weeks=[
+    {w:"W1",v:620},{w:"W2",v:1180},{w:"W3",v:890},{w:"W4",v:1620},{w:"W5",v:740},
+    {w:"W6",v:2040},{w:"W7",v:1120},{w:"W8",v:560},{w:"W9",v:1380},{w:"Now",v:1240}
+  ];
+  var max=2200, avg=weeks.reduce(function(s,d){return s+d.v;},0)/weeks.length;
+  var chart=document.getElementById("chart"), xaxis=document.getElementById("xaxis");
+  weeks.forEach(function(d,i){
+    var bar=document.createElement("div");
+    bar.className="bar"+(i===weeks.length-1?" now":"");
+    bar.innerHTML='<span class="tip">'+fmt(d.v)+'</span><span class="fill" style="height:0"></span>';
+    chart.appendChild(bar);
+    var lab=document.createElement("span"); lab.textContent=d.w; xaxis.appendChild(lab);
+  });
+  var avgEl=document.createElement("div"); avgEl.className="avgline";
+  var avgTag=document.createElement("div"); avgTag.className="avgtag num"; avgTag.textContent="avg "+fmt(avg);
+  chart.appendChild(avgEl); chart.appendChild(avgTag);
+  function drawAvg(){ var pct=(avg/max)*100; avgEl.style.bottom=pct+"%"; avgTag.style.bottom=pct+"%"; }
+  function grow(){ chart.querySelectorAll(".bar").forEach(function(bar,i){ bar.querySelector(".fill").style.height=(weeks[i].v/max*100)+"%"; }); }
+  drawAvg();
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches){ grow(); }
+  else{ setTimeout(grow,120); }
+
+  /* ---- Tax calculator ---- */
+  var incomeEl=document.getElementById("income"), per="week";
+  var annualEl=document.getElementById("annual"), rateEl=document.getElementById("rate"),
+      setAsideEl=document.getElementById("setaside"), safeEl=document.getElementById("safespend");
+  function rateFor(annual){
+    if(annual<20000) return .15;
+    if(annual<45000) return .22;
+    if(annual<75000) return .25;
+    return .30;
+  }
+  function recalc(){
+    var raw=parseFloat((incomeEl.value||"").replace(/[^0-9.]/g,""))||0;
+    var annual=per==="week"?raw*50:raw*12;
+    var rate=rateFor(annual);
+    var tax=raw*rate, buffer=raw*0.05, safe=Math.max(0,raw-tax-buffer);
+    annualEl.textContent=Math.round(annual).toLocaleString("en-US");
+    rateEl.textContent=Math.round(rate*100);
+    setAsideEl.textContent=fmt(tax);
+    safeEl.textContent=fmt(safe);
+  }
+  incomeEl.addEventListener("input",recalc);
+  incomeEl.addEventListener("blur",function(){
+    var raw=parseFloat((incomeEl.value||"").replace(/[^0-9.]/g,""))||0;
+    incomeEl.value=raw?raw.toLocaleString("en-US"):"";
+    recalc();
+  });
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".seg button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on"); per=b.getAttribute("data-per"); recalc();
+    });
+  });
+  recalc();
+
+  /* ---- Assistant (scripted) ---- */
+  var log=document.getElementById("chatlog");
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function addMe(t){
+    var d=document.createElement("div"); d.className="msg me";
+    d.innerHTML='<div class="bubble">'+esc(t)+'</div>'; log.appendChild(d); log.scrollTop=log.scrollHeight;
+  }
+  function addAI(html){
+    var d=document.createElement("div"); d.className="msg ai";
+    d.innerHTML='<div class="who">Coach</div><div class="bubble">'+html+'</div>'; log.appendChild(d); log.scrollTop=log.scrollHeight;
+  }
+  function cite(src){return '<div class="cite">Source: '+src+'</div>';}
+  function escalateCard(topic){
+    return '<div class="escalate"><p><b>This one deserves a real person.</b> '+topic+' depends on details I shouldn’t guess at. I can connect you with a licensed advisor from our partner network.</p><button type="button" onclick="this.textContent=\'Request sent ✓\';this.disabled=true;this.style.opacity=.7">Talk to a human advisor</button></div>';
+  }
+  var answers=[
+    {k:["rent","afford rent","pay rent"],a:function(){
+      return "Your rent is a recurring <b>$950</b>. This week you earned $1,240, and after setting aside $310 for taxes you have <b>$868</b> truly safe to spend — about $82 short of rent on its own. Last week was stronger ($1,380), so you’re covered overall; I’d pull the $82 from that surplus rather than your emergency buffer."+cite("your income history + 50/30/20 budgeting basics");
+    }},
+    {k:["tax","taxes","set aside","owe","irs","withhold"],a:function(){
+      return "Because gig platforms don’t withhold taxes for you, a safe habit is holding back <b>25–30%</b> of each payment. At your projected ~$62,000/year, I’m setting aside <b>25%</b> automatically — $310 from this week. You can see and adjust this in the Tax set-aside calculator above."+cite("IRS self-employment tax basics (educational summary)");
+    }},
+    {k:["uneven","volatile","swing","why is my income","up and down","inconsistent"],a:function(){
+      return "Your income moves almost <b>4×</b> between low and high weeks, and the quiet weeks usually follow your biggest ones. That’s normal for gig work — the fix isn’t earning evenly, it’s <b>smoothing</b>: bank part of the big weeks so the lean ones feel calm."+cite("your last 10 weeks of income");
+    }},
+    {k:["safe to spend","spend","budget this week","how much can i"],a:function(){
+      return "Right now you have <b>$868</b> safe to spend this week — that’s your $1,240 income minus $310 held for taxes and a small 5% top-up to your buffer. Spending under that keeps every goal on track."+cite("your income + set-aside settings");
+    }},
+    {k:["buffer","emergency","cushion","save more","savings"],a:function(){
+      return "Your buffer sits at <b>$1,540</b> — 51% of your $3,000 goal, or about 1.4 weeks of average income. Adding <b>$120</b> from this strong week gets you past halfway and would cover a typical low week entirely."+cite("your buffer goal + income history");
+    }}
+  ];
+  var complex=["quarterly","estimated tax","1099","llc","incorporate","retirement","ira","roth","audit","deduction","write off","write-off","s-corp","depreciat"];
+  function respond(text){
+    var t=text.toLowerCase();
+    for(var i=0;i<complex.length;i++){ if(t.indexOf(complex[i])>-1){
+      addAI("That’s a great question, and an important one to get right."+escalateCard("Filing details like this")); return;
+    }}
+    for(var j=0;j<answers.length;j++){ for(var m=0;m<answers[j].k.length;m++){ if(t.indexOf(answers[j].k[m])>-1){ addAI(answers[j].a()); return; } } }
+    addAI("I can help most with <b>spending decisions, taxes, and your buffer</b> — try one of the suggestions below, or ask in your own words. For anything involving filing or legal setup, I’ll hand you to a licensed advisor.");
+  }
+
+  var chipList=[
+    "Can I afford rent this week?",
+    "How much should I set aside for taxes?",
+    "Why is my income so uneven?",
+    "Should I file quarterly estimated taxes?"
+  ];
+  var chips=document.getElementById("chips");
+  chipList.forEach(function(c){
+    var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=c;
+    b.addEventListener("click",function(){ addMe(c); setTimeout(function(){respond(c);},220); });
+    chips.appendChild(b);
+  });
+  var form=document.getElementById("composer"), q=document.getElementById("q");
+  form.addEventListener("submit",function(e){
+    e.preventDefault(); var v=q.value.trim(); if(!v) return;
+    addMe(v); q.value=""; setTimeout(function(){respond(v);},220);
+  });
+
+  addAI("Hi Marisol — I’ve gone through your last 10 weeks. Your money’s in good shape this week. Ask me anything, or tap a question below."+cite("your linked income accounts"));
+
+  /* ---- Nav active state ---- */
+  var links=document.querySelectorAll("#nav a");
+  links.forEach(function(l){ l.addEventListener("click",function(){
+    links.forEach(function(x){x.classList.remove("active");}); l.classList.add("active");
+  }); });
+})();
+</script>
+
+</body>
+</html>
